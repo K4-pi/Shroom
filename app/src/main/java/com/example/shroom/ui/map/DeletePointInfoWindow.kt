@@ -9,14 +9,17 @@ import org.osmdroid.views.overlay.OverlayWithIW
 import org.osmdroid.views.overlay.infowindow.InfoWindow
 
 /**
- * @brief Info window shown above a saved point's marker, offering a delete action.
+ * @brief Info window shown above a saved point's marker, offering the
+ * @brief tome detail view and a delete action.
  * @param context Context used to inflate the window's content view.
  * @param mapView Map view this window belongs to.
+ * @param onDetails Invoked when the user presses the window's detail control.
  * @param onDelete Invoked when the user presses the window's delete control.
  */
 class DeletePointInfoWindow(
     context: Context,
     mapView: MapView,
+    private val onDetails: () -> Unit,
     private val onDelete: () -> Unit,
 ) : InfoWindow(
     InfoWindowDeletePointBinding.inflate(LayoutInflater.from(context)).root,
@@ -26,14 +29,16 @@ class DeletePointInfoWindow(
 
     /**
      * @brief Fills the window's texts from the marker it was opened for
-     *        and binds the delete control.
-     * @param item Saved point's marker.
+     * @brief and binds its detail and delete controls.
+     * @param item Overlay the window was opened for (a saved point's marker).
      */
     override fun onOpen(item: Any?) {
         val marker = item as? OverlayWithIW ?: return
         windowBinding.twiwTitle.text = marker.title
         windowBinding.twiwLatin.text = marker.subDescription
+        windowBinding.btnwiwiDetails.setImageResource(R.drawable.ic_menu_book)
         windowBinding.btnwiwiDelete.setImageResource(R.drawable.ic_close)
+        windowBinding.btnwiwiDetails.setOnClickListener { onDetails() }
         windowBinding.btnwiwiDelete.setOnClickListener { onDelete() }
     }
 

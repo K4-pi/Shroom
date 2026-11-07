@@ -20,11 +20,22 @@ class GlossaryFragment : Fragment() {
     private lateinit var adapter: MushroomAdapter
 
     private val backCallback = object : OnBackPressedCallback(false) {
+        /**
+         * @brief Pops the glossary's detail screen off the child back stack.
+         * @return Nothing.
+         */
         override fun handleOnBackPressed() {
             childFragmentManager.popBackStack()
         }
     }
 
+    /**
+     * @brief Inflates the mushroom list and search box.
+     * @param inflater Inflater from the parent fragment.
+     * @param container Parent view group to inflate into (or null).
+     * @param savedInstanceState Previous instance state, or null.
+     * @return Root view of the glossary layout.
+     */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -34,6 +45,12 @@ class GlossaryFragment : Fragment() {
         return binding.root
     }
 
+    /**
+     * @brief Wires the tome list, search field and back-stack handling.
+     * @param view Inflated glossary view.
+     * @param savedInstanceState Previous instance state, or null.
+     * @return Nothing.
+     */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
@@ -61,6 +78,10 @@ class GlossaryFragment : Fragment() {
         }
     }
 
+    /**
+     * @brief Releases view binding when the glossary view goes away.
+     * @return Nothing.
+     */
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()

@@ -30,7 +30,7 @@ class CompassSensor(context: Context) {
 
         /**
          * @brief Emits a heading only when it changed enough to redraw.
-         * @param raw Azimuth in degrees before wrapping into [0, 360).
+         * @param raw degrees before wrapping into [0, 360).
          * @return Nothing.
          */
         fun emitIfChanged(raw: Float) {

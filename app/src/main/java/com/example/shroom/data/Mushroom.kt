@@ -231,8 +231,18 @@ object MushroomTome {
 //        ),
     )
 
+    /**
+     * @brief Looks up a tome entry by its stable id.
+     * @param id Species id as stored on [Mushroom.id].
+     * @return Matching mushroom, or null when unknown.
+     */
     fun byId(id: String): Mushroom? = all.find { it.id == id }
 
+    /**
+     * @brief Filters the tome by name, latin name, habitat or description.
+     * @param query Free-text search; blank returns the full list.
+     * @return Matching mushrooms in tome order.
+     */
     fun search(query: String): List<Mushroom> {
         if (query.isBlank()) return all
         val q = query.trim().lowercase()

@@ -40,6 +40,11 @@ class CompassView @JvmOverloads constructor(
     private val northPath = Path()
     private val southPath = Path()
 
+    /**
+     * @brief Updates the compass rose rotation.
+     * @param degrees Heading in degrees (0 = North, clockwise).
+     * @return Nothing.
+     */
     fun setHeading(degrees: Float) {
         if (headingDegrees != degrees) {
             headingDegrees = degrees
@@ -47,6 +52,11 @@ class CompassView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * @brief Draws the parchment dial, tick ring, cardinal letters and needle.
+     * @param canvas Canvas handed by the view system.
+     * @return Nothing.
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val cx = width / 2f
@@ -121,6 +131,16 @@ class CompassView @JvmOverloads constructor(
         canvas.drawCircle(cx, cy, dp(2f), fillPaint)
     }
 
+    /**
+     * @brief Draws a cardinal letter at the given bearing on the dial.
+     * @param canvas Canvas handed by the view system.
+     * @param letter Letter to draw (N/E/S/W).
+     * @param angleDeg Bearing of the letter position in degrees.
+     * @param cx Center x of the dial in pixels.
+     * @param cy Center y of the dial in pixels.
+     * @param r Radius of the label ring in pixels.
+     * @return Nothing.
+     */
     private fun drawCardinal(
         canvas: Canvas,
         letter: String,

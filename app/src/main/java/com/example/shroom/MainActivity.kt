@@ -12,6 +12,11 @@ import com.example.shroom.ui.map.MapFragment
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
+    /**
+     * @brief Inflates the shell UI and shows the map tab on cold start.
+     * @param savedInstanceState Previous instance state, or null on cold start.
+     * @return Nothing.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, true)
@@ -39,6 +44,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * @brief Shows the bottom-nav fragment for the given tag, creating it
+     * @brief once and then reusing it via hide/show.
+     * @param tag Fragment tag used for fragment-manager lookup.
+     * @param factory Factory creating the fragment if it does not exist yet.
+     * @return Nothing.
+     */
     private fun showFragment(tag: String, factory: () -> Fragment) {
         val existing = supportFragmentManager.findFragmentByTag(tag)
         if (existing != null && existing.isVisible) return

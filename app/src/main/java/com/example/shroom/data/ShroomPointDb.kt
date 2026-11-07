@@ -26,6 +26,11 @@ data class ShroomPoint(
 class ShroomPointDb private constructor(context: Context) :
     SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
+    /**
+     * @brief Inserts a new map point into the database.
+     * @param point Point to store; its [ShroomPoint.id] is ignored.
+     * @return Row id assigned by SQLite.
+     */
     fun insert(point: ShroomPoint): Long = writableDatabase.use { db ->
         db.insertOrThrow(
             TABLE,
@@ -39,6 +44,10 @@ class ShroomPointDb private constructor(context: Context) :
         )
     }
 
+    /**
+     * @brief Loads every saved map point, newest first.
+     * @return List of all points currently in the database.
+     */
     fun all(): List<ShroomPoint> = readableDatabase.use { db ->
         db.query(
             TABLE,
@@ -74,6 +83,11 @@ class ShroomPointDb private constructor(context: Context) :
         db.delete(TABLE, "${BaseColumns._ID} = ?", arrayOf(id.toString())) > 0
     }
 
+    /**
+     * @brief Creates the points table on first use.
+     * @param db Writable database handed by SQLiteOpenHelper.
+     * @return Nothing.
+     */
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """
@@ -88,9 +102,14 @@ class ShroomPointDb private constructor(context: Context) :
         )
     }
 
+    /**
+     * @brief Recreates the schema when the database version changes.
+     * @param db Writable database handed by SQLiteOpenHelper.
+     * @param oldVersion Previous schema version on disk.
+     * @param newVersion Target schema version set on the helper.
+     * @return Nothing.
+     */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Schema evolution is small so far: recreating is fine. Points were
-        // already visible on the live map, so a wipe costs little.
         db.execSQL("DROP TABLE IF EXISTS $TABLE")
         onCreate(db)
     }
@@ -108,6 +127,11 @@ class ShroomPointDb private constructor(context: Context) :
         @Volatile
         private var instance: ShroomPointDb? = null
 
+        /**
+         * @brief Returns the process-wide database singleton.
+         * @param context Any context; the application context is retained.
+         * @return Shared [ShroomPointDb] instance.
+         */
         fun get(context: Context): ShroomPointDb =
             instance ?: synchronized(this) {
                 instance

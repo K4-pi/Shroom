@@ -23,6 +23,11 @@ object ShroomTileSources {
         arrayOf("https://tile.openstreetmap.de/"),
         "© OpenStreetMap contributors",
     ) {
+        /**
+         * @brief Builds the absolute URL for one map tile from the German mirror.
+         * @param pMapTileIndex Packed zoom/x/y index from osmdroid.
+         * @return Fully qualified tile image URL.
+         */
         override fun getTileURLString(pMapTileIndex: Long): String {
             return baseUrl +
                 MapTileIndex.getZoom(pMapTileIndex) + "/" +
@@ -46,6 +51,11 @@ object ShroomTileSources {
         ),
         "© OpenStreetMap contributors",
     ) {
+        /**
+         * @brief Builds the absolute URL for one map tile from the French mirror.
+         * @param pMapTileIndex Packed zoom/x/y index from osmdroid.
+         * @return Fully qualified tile image URL.
+         */
         override fun getTileURLString(pMapTileIndex: Long): String {
             return baseUrl +
                 MapTileIndex.getZoom(pMapTileIndex) + "/" +

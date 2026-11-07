@@ -7,10 +7,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -24,6 +26,7 @@ import com.example.shroom.sensors.CameraCapture
 import com.example.shroom.sensors.CompassSensor
 import com.example.shroom.sensors.GeoFix
 import com.example.shroom.sensors.LocationTracker
+import com.example.shroom.ui.glossary.MushroomDetailFragment
 import com.example.shroom.util.isNetworkOnline
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
@@ -46,10 +49,24 @@ class MapFragment : Fragment() {
     private lateinit var pointDb: ShroomPointDb
     private var youMarker: Marker? = null
     private val pointMarkers = mutableListOf<Marker>()
-//    private var followMe = false
+    private val detailBackCallback = object : OnBackPressedCallback(false) {
+        /**
+         * @brief Pops the point detail screen off the child back stack.
+         * @return Nothing.
+         */
+        override fun handleOnBackPressed() {
+            childFragmentManager.popBackStack()
+        }
+    }
     private var cacheBusy = false
     private var lastFix: GeoFix? = null
 
+    /**
+     * @brief Requests location permission, then starts or retries updates.
+     * @brief Updates the status panel with the user's choice.
+     * @param result Permission results keyed by requested permission name.
+     * @return Nothing.
+     */
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { result ->
@@ -79,6 +96,13 @@ class MapFragment : Fragment() {
         }
     }
 
+    /**
+     * @brief Inflates the map screen and its view binding.
+     * @param inflater Inflater from the parent fragment.
+     * @param container Parent view group to inflate into (or null).
+     * @param savedInstanceState Previous instance state, or null.
+     * @return Root view of the map layout.
+     */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -88,6 +112,13 @@ class MapFragment : Fragment() {
         return binding.root
     }
 
+    /**
+     * @brief Builds sensors, database, map controls and back handling.
+     * @brief Restores saved points and starts location updates on success.
+     * @param view Inflated map view.
+     * @param savedInstanceState Previous instance state, or null.
+     * @return Nothing.
+     */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         locationTracker = LocationTracker(requireContext())
@@ -95,10 +126,16 @@ class MapFragment : Fragment() {
         cameraCapture = CameraCapture(requireContext())
         pointDb = ShroomPointDb.get(requireContext())
 
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, detailBackCallback)
+
         setupMap()
         binding.btnLocate.setOnClickListener { onLocateClicked() }
         binding.btnCache.setOnClickListener { onCacheClicked() }
         binding.btnPoint.setOnClickListener { onSavePointClicked() }
+
+        childFragmentManager.addOnBackStackChangedListener {
+            detailBackCallback.isEnabled = childFragmentManager.backStackEntryCount > 0
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -122,6 +159,10 @@ class MapFragment : Fragment() {
         updateStatusPanel()
     }
 
+    /**
+     * @brief Applies the tile source, gestures, zoom bounds and "You" marker.
+     * @return Nothing.
+     */
     private fun setupMap() {
         binding.map.apply {
             setTileSource(ShroomTileSources.OSM_DE)
@@ -142,6 +183,11 @@ class MapFragment : Fragment() {
         }
     }
 
+    /**
+     * @brief Collects location fixes while STARTED and moves the "You" marker.
+     * @brief Stores the newest fix for point saving and the status panel.
+     * @return Nothing.
+     */
     private fun startLocationUpdates() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -153,9 +199,6 @@ class MapFragment : Fragment() {
                         position = point
                         setInfoWindow(null)
                     }
-//                    if (followMe) {
-//                        binding.map.controller.animateTo(point)
-//                    }
                     binding.map.invalidate()
                     updateStatusPanel()
                 }
@@ -163,6 +206,10 @@ class MapFragment : Fragment() {
         }
     }
 
+    /**
+     * @brief Animates the map to the current fix, requesting permission if missing.
+     * @return Nothing.
+     */
     private fun transformToUserLocation() {
         lastFix?.let {
             binding.map.controller.animateTo(GeoPoint(it.latitude, it.longitude))
@@ -178,12 +225,20 @@ class MapFragment : Fragment() {
         }
     }
 
+    /**
+     * @brief Centers the map on the forager's current position.
+     * @return Nothing.
+     */
     private fun onLocateClicked() {
-//        followMe = !followMe
-//        if (followMe) transformToUserLocation()
         transformToUserLocation()
     }
 
+    /**
+     * @brief Caches the visible map area for offline use, guarding against
+     * @brief a download already running.
+     * @brief Reports completion or failure via toasts.
+     * @return Nothing.
+     */
     private fun onCacheClicked() {
         if (cacheBusy) return
         cacheBusy = true
@@ -225,6 +280,10 @@ class MapFragment : Fragment() {
         )
     }
 
+    /**
+     * @brief Refreshes the online badge and the coordinates line.
+     * @return Nothing.
+     */
     private fun updateStatusPanel() {
         if (_binding == null) return
         val online = requireContext().isNetworkOnline()
@@ -244,6 +303,10 @@ class MapFragment : Fragment() {
         }
     }
 
+    /**
+     * @brief Reports whether fine or coarse location permission is granted.
+     * @return True when either permission is granted.
+     */
     private fun hasLocationPermission(): Boolean {
         val fine = ContextCompat.checkSelfPermission(
             requireContext(),
@@ -332,6 +395,11 @@ class MapFragment : Fragment() {
         }
     }
 
+    /**
+     * @brief Loads all saved points from the database and draws them.
+     * @brief Database work happens off the main thread.
+     * @return Nothing.
+     */
     private fun loadSavedPoints() {
         viewLifecycleOwner.lifecycleScope.launch {
             val points = withContext(Dispatchers.IO) { pointDb.all() }
@@ -356,11 +424,32 @@ class MapFragment : Fragment() {
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
         }
         marker.setInfoWindow(
-            DeletePointInfoWindow(requireContext(), binding.map) { deletePoint(point, marker) },
+            DeletePointInfoWindow(
+                requireContext(),
+                binding.map,
+                onDetails = { showPointDetail(point) },
+                onDelete = { deletePoint(point, marker) },
+            ),
         )
         binding.map.overlays.add(marker)
         pointMarkers += marker
         binding.map.invalidate()
+    }
+
+    /**
+     * @brief Opens the tome detail screen for a saved point over the map.
+     * @brief The point's captured photo overrides the tome illustration.
+     * @param point Saved point whose species page is opened.
+     * @return Nothing.
+     */
+    private fun showPointDetail(point: ShroomPoint) {
+        childFragmentManager.commit {
+            replace(
+                R.id.point_detail_host,
+                MushroomDetailFragment.newInstance(point.mushroomId, point.photoPath),
+            )
+            addToBackStack("point_detail")
+        }
     }
 
     /**
@@ -385,17 +474,30 @@ class MapFragment : Fragment() {
         }
     }
 
+    /**
+     * @brief Pauses tile loading and updates the status panel.
+     * @brief Restores the map after the super call returns.
+     * @return Nothing.
+     */
     override fun onResume() {
         super.onResume()
         binding.map.onResume()
         updateStatusPanel()
     }
 
+    /**
+     * @brief Pauses the map's tile requests before the fragment loses focus.
+     * @return Nothing.
+     */
     override fun onPause() {
         binding.map.onPause()
         super.onPause()
     }
 
+    /**
+     * @brief Detaches the map and releases view binding and marker state.
+     * @return Nothing.
+     */
     override fun onDestroyView() {
         binding.map.onDetach()
         youMarker = null
