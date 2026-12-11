@@ -103,14 +103,20 @@
 
         <ImageButton
             android:id="@+id/btn_point"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:srcCompat="@drawable/person" />
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_fab_point"
+            android:contentDescription="@string/point_add"
+            android:elevation="6dp"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_mushroom" />
 
         <ImageButton
             android:id="@+id/btn_cache"
             android:layout_width="52dp"
             android:layout_height="52dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_fab_cache"
             android:contentDescription="@string/cache_area"
             android:elevation="6dp"

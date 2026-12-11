@@ -4,6 +4,7 @@
     <string name="tab_map">Forager\'s Map</string>
     <string name="tab_glossary">Mushroom Tome</string>
     <string name="center_on_me">Find me</string>
+    <string name="point_add">Mark a find</string>
     <string name="cache_area">Cache tiles</string>
     <string name="permission_location_rationale">Location is needed to mark your place on the forager\'s map.</string>
     <string name="offline_hint">Tiles you\'ve viewed are kept for offline use. GPS works without a network.</string>
