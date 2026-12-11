@@ -30,6 +30,15 @@
             android:textAppearance="@style/TextAppearance.Shroom.Label"
             android:textColor="@color/ink_brown"
             tools:text="Boletus edulis" />
+
+        <TextView
+            android:id="@+id/twiw_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Shroom.Label"
+            android:textColor="@color/ink_soft"
+            tools:text="4 Nov 2026, 14:39" />
     </LinearLayout>
 
     <ImageButton

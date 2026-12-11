@@ -16,6 +16,7 @@ data class ShroomPoint(
     val mushroomId: String,
     val latitude: Double,
     val longitude: Double,
+    val createdAt: Long,
     val photoPath: String?,
 )
 
@@ -39,6 +40,7 @@ class ShroomPointDb private constructor(context: Context) :
                 put(COL_MUSHROOM_ID, point.mushroomId)
                 put(COL_LAT, point.latitude)
                 put(COL_LON, point.longitude)
+                put(COL_CREATED, point.createdAt)
                 put(COL_PHOTO, point.photoPath)
             },
         )
@@ -51,7 +53,14 @@ class ShroomPointDb private constructor(context: Context) :
     fun all(): List<ShroomPoint> = readableDatabase.use { db ->
         db.query(
             TABLE,
-            arrayOf(BaseColumns._ID, COL_MUSHROOM_ID, COL_LAT, COL_LON, COL_PHOTO),
+            arrayOf(
+                BaseColumns._ID,
+                COL_MUSHROOM_ID,
+                COL_LAT,
+                COL_LON,
+                COL_CREATED,
+                COL_PHOTO,
+            ),
             null,
             null,
             null,
@@ -66,6 +75,7 @@ class ShroomPointDb private constructor(context: Context) :
                             mushroomId = cursor.getString(cursor.getColumnIndexOrThrow(COL_MUSHROOM_ID)),
                             latitude = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_LAT)),
                             longitude = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_LON)),
+                            createdAt = cursor.getLong(cursor.getColumnIndexOrThrow(COL_CREATED)),
                             photoPath = cursor.getString(cursor.getColumnIndexOrThrow(COL_PHOTO)),
                         ),
                     )
@@ -96,6 +106,7 @@ class ShroomPointDb private constructor(context: Context) :
                 $COL_MUSHROOM_ID TEXT NOT NULL,
                 $COL_LAT REAL NOT NULL,
                 $COL_LON REAL NOT NULL,
+                $COL_CREATED INTEGER NOT NULL DEFAULT 0,
                 $COL_PHOTO TEXT
             )
             """.trimIndent(),
@@ -103,25 +114,31 @@ class ShroomPointDb private constructor(context: Context) :
     }
 
     /**
-     * @brief Recreates the schema when the database version changes.
+     * @brief Migrates the schema when the database version changes.
+     * @brief Version 3 adds the find timestamp without losing saved points.
      * @param db Writable database handed by SQLiteOpenHelper.
      * @param oldVersion Previous schema version on disk.
      * @param newVersion Target schema version set on the helper.
      * @return Nothing.
      */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE")
-        onCreate(db)
+        if (oldVersion < 2) {
+            db.execSQL("DROP TABLE IF EXISTS $TABLE")
+            onCreate(db)
+        } else if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE $TABLE ADD COLUMN $COL_CREATED INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     companion object {
-        private const val DB_VERSION = 2
+        private const val DB_VERSION = 3
 
         private const val DB_NAME = "shroom_points.db"
         private const val TABLE = "points"
         private const val COL_MUSHROOM_ID = "mushroom_id"
         private const val COL_LAT = "latitude"
         private const val COL_LON = "longitude"
+        private const val COL_CREATED = "created_at"
         private const val COL_PHOTO = "photo_path"
 
         @Volatile

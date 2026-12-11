@@ -400,6 +400,7 @@ class MapFragment : Fragment() {
      */
     private fun savePoint(mushroomId: String, photoPath: String?) {
         val fix = lastFix ?: return
+        val createdAt = System.currentTimeMillis()
 
         viewLifecycleOwner.lifecycleScope.launch {
             val id = withContext(Dispatchers.IO) {
@@ -409,13 +410,14 @@ class MapFragment : Fragment() {
                         mushroomId = mushroomId,
                         latitude = fix.latitude,
                         longitude = fix.longitude,
+                        createdAt = createdAt,
                         photoPath = photoPath,
                     ),
                 )
             }
             if (!isAdded) return@launch
             addPointMarker(
-                ShroomPoint(id, mushroomId, fix.latitude, fix.longitude, photoPath),
+                ShroomPoint(id, mushroomId, fix.latitude, fix.longitude, createdAt, photoPath),
             )
             Toast.makeText(requireContext(), R.string.point_saved, Toast.LENGTH_SHORT).show()
         }
@@ -443,6 +445,7 @@ class MapFragment : Fragment() {
         val mushroom = MushroomTome.byId(point.mushroomId)
         val marker = Marker(binding.map).apply {
             position = GeoPoint(point.latitude, point.longitude)
+            relatedObject = point
             title = mushroom?.commonName ?: point.mushroomId
             subDescription = mushroom?.latinName
             if (point.photoPath == null) {
