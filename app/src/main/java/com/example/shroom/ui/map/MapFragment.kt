@@ -183,6 +183,7 @@ class MapFragment : Fragment() {
                 title = "You"
                 icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_self_arrow)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                setOnMarkerClickListener { _, _ -> false }
             }
             overlays.add(marker)
             youMarker = marker
