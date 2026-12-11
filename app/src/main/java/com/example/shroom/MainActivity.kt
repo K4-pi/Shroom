@@ -8,6 +8,7 @@ import androidx.fragment.app.commitNow
 import com.example.shroom.databinding.ActivityMainBinding
 import com.example.shroom.ui.glossary.GlossaryFragment
 import com.example.shroom.ui.map.MapFragment
+import com.example.shroom.ui.stats.StatsFragment
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -39,6 +40,10 @@ class MainActivity : AppCompatActivity() {
                     showFragment(TAG_GLOSSARY) { GlossaryFragment() }
                     true
                 }
+                R.id.nav_stats -> {
+                    showFragment(TAG_STATS) { StatsFragment() }
+                    true
+                }
                 else -> false
             }
         }
@@ -57,7 +62,7 @@ class MainActivity : AppCompatActivity() {
 
         supportFragmentManager.commitNow {
             supportFragmentManager.fragments
-                .filter { it.tag == TAG_MAP || it.tag == TAG_GLOSSARY }
+                .filter { it.tag in setOf(TAG_MAP, TAG_GLOSSARY, TAG_STATS) }
                 .forEach { hide(it) }
             if (existing != null) {
                 show(existing)
@@ -70,5 +75,6 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG_MAP = "map"
         private const val TAG_GLOSSARY = "glossary"
+        private const val TAG_STATS = "stats"
     }
 }
