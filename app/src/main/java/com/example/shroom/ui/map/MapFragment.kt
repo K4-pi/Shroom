@@ -35,9 +35,12 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.osmdroid.tileprovider.cachemanager.CacheManager
+import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
+import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.infowindow.InfoWindow
 import java.io.File
 
 class MapFragment : Fragment() {
@@ -181,6 +184,28 @@ class MapFragment : Fragment() {
             }
             overlays.add(marker)
             youMarker = marker
+
+            overlays.add(
+                0,
+                MapEventsOverlay(object : MapEventsReceiver {
+                    /**
+                     * @brief Closes any open find window when the map is tapped.
+                     * @param p Geographic point of the tap.
+                     * @return True, the tap was handled.
+                     */
+                    override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
+                        InfoWindow.closeAllInfoWindowsOn(this@apply)
+                        return true
+                    }
+
+                    /**
+                     * @brief Ignores long presses on the map background.
+                     * @param p Geographic point of the long press.
+                     * @return False, so the press keeps bubbling.
+                     */
+                    override fun longPressHelper(p: GeoPoint): Boolean = false
+                }),
+            )
         }
     }
 
