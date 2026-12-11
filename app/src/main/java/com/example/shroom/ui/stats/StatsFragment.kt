@@ -46,6 +46,17 @@ class StatsFragment : Fragment() {
     }
 
     /**
+     * @brief Reloads the ledger when the bottom navigation shows the tab again.
+     * @brief Hidden tabs stay resumed, so onResume alone never refreshes them.
+     * @param hidden True when the fragment was just hidden.
+     * @return Nothing.
+     */
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) refresh()
+    }
+
+    /**
      * @brief Reads all saved finds off the main thread and updates the rows.
      * @return Nothing; the screen is filled once the query finishes.
      */
