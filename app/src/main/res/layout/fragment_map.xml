@@ -25,7 +25,7 @@
         android:orientation="vertical">
 
         <LinearLayout
-            android:layout_width="260dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_manuscript_panel"
             android:elevation="6dp"
@@ -33,25 +33,9 @@
             android:padding="12dp">
 
             <TextView
-                android:id="@+id/map_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/map_title"
-                android:textAppearance="@style/TextAppearance.Shroom.Title" />
-
-            <TextView
-                android:id="@+id/map_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/map_online"
-                android:textAppearance="@style/TextAppearance.Shroom.Body" />
-
-            <TextView
                 android:id="@+id/map_coords"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:textAppearance="@style/TextAppearance.Shroom.Label"
                 android:textColor="@color/ink_brown"
                 tools:text="50.08000°, 14.42000°  ±12m" />

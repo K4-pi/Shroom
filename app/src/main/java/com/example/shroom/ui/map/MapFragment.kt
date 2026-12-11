@@ -282,14 +282,12 @@ class MapFragment : Fragment() {
     }
 
     /**
-     * @brief Refreshes the online badge and the coordinates line.
+     * @brief Refreshes the offline badge and the coordinates line.
      * @return Nothing.
      */
     private fun updateStatusPanel() {
         if (_binding == null) return
-        val online = requireContext().isNetworkOnline()
-        binding.mapStatus.setText(if (online) R.string.map_online else R.string.map_offline)
-        binding.offlineBadge.isVisible = !online
+        binding.offlineBadge.isVisible = !requireContext().isNetworkOnline()
 
         val fix = lastFix
         binding.mapCoords.text = when {

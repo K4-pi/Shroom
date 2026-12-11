@@ -11,9 +11,6 @@
     <string name="edible">Jadalny</string>
     <string name="poisonous">Trujący</string>
     <string name="caution">Uwaga</string>
-    <string name="map_title">Forager\'s Map</string>
-    <string name="map_online">Online · tiles caching for offline</string>
-    <string name="map_offline">Offline · GPS &amp; cached tiles</string>
     <string name="seeking_satellites">Seeking satellites…</string>
     <string name="offline_mode">Offline mode</string>
     <string name="glossary_subtitle">A field manuscript of fungi</string>
