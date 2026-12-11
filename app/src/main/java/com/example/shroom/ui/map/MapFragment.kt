@@ -144,7 +144,8 @@ class MapFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 compassSensor.headingDegrees.collectLatest { heading ->
-                    binding.compass.setHeading(heading)
+                    youMarker?.rotation = heading
+                    binding.map.invalidate()
                 }
             }
         }
@@ -180,6 +181,7 @@ class MapFragment : Fragment() {
 
             val marker = Marker(this).apply {
                 title = "You"
+                icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_self_arrow)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
             }
             overlays.add(marker)
