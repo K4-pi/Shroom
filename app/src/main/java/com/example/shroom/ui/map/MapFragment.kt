@@ -42,6 +42,8 @@ import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.infowindow.InfoWindow
 import java.io.File
+import java.text.DateFormat
+import java.util.Date
 
 class MapFragment : Fragment() {
     private var _binding: FragmentMapBinding? = null
@@ -64,6 +66,7 @@ class MapFragment : Fragment() {
     }
     private var cacheBusy = false
     private var lastFix: GeoFix? = null
+    private val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
 
     /**
      * @brief Requests location permission, then starts or retries updates.
@@ -459,6 +462,10 @@ class MapFragment : Fragment() {
                 null -> Unit
             }
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            setOnMarkerClickListener { clicked, _ ->
+                onPointMarkerClicked(clicked)
+                true
+            }
         }
         marker.setInfoWindow(
             DeletePointInfoWindow(
@@ -475,6 +482,53 @@ class MapFragment : Fragment() {
         }
         pointMarkers += marker
         binding.map.invalidate()
+    }
+
+    /**
+     * @brief Opens the tapped find, offering a chooser when several markers overlap.
+     * @brief Only markers within a small screen radius of the tapped one are offered.
+     * @param clicked Marker osmdroid reported under the tap.
+     * @return Nothing.
+     */
+    private fun onPointMarkerClicked(clicked: Marker) {
+        val neighbours = overlappingMarkers(clicked)
+        if (neighbours.size == 1) {
+            InfoWindow.closeAllInfoWindowsOn(binding.map)
+            clicked.showInfoWindow()
+            return
+        }
+
+        val labels = neighbours.map { marker ->
+            val point = marker.relatedObject as ShroomPoint
+            val name = MushroomTome.byId(point.mushroomId)?.commonName ?: point.mushroomId
+            if (point.createdAt > 0) "$name · ${dateFormat.format(Date(point.createdAt))}" else name
+        }.toTypedArray()
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.point_choose_title)
+            .setItems(labels) { _, which ->
+                InfoWindow.closeAllInfoWindowsOn(binding.map)
+                neighbours[which].showInfoWindow()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * @brief Collects point markers drawn within a fingertip of the tapped marker.
+     * @param clicked Marker whose screen position anchors the search.
+     * @return Markers overlapping the tapped one, including the tapped marker.
+     */
+    private fun overlappingMarkers(clicked: Marker): List<Marker> {
+        val projection = binding.map.projection
+        val anchor = projection.toPixels(clicked.position, null)
+        val radius = resources.displayMetrics.density * 30f
+        return pointMarkers.filter { marker ->
+            val other = projection.toPixels(marker.position, null)
+            val dx = other.x - anchor.x
+            val dy = other.y - anchor.y
+            dx * dx + dy * dy <= radius * radius
+        }
     }
 
     /**

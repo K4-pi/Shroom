@@ -40,6 +40,7 @@
     <string name="point_photo_yes">Take photo</string>
     <string name="point_photo_no">Use preset</string>
     <string name="point_pick_species">Which mushroom did you find?</string>
+    <string name="point_choose_title">Several finds here</string>
     <string name="point_deleted">Find removed from the map.</string>
     <string name="point_delete_hint">Delete this find</string>
     <string name="point_open_details">Open species details</string>
