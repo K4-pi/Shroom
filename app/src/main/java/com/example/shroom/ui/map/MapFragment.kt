@@ -17,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.shroom.R
+import com.example.shroom.data.Edibility
 import com.example.shroom.data.MushroomTome
 import com.example.shroom.data.ShroomPoint
 import com.example.shroom.data.ShroomPointDb
@@ -410,6 +411,7 @@ class MapFragment : Fragment() {
 
     /**
      * @brief Adds a marker for a saved point and attaches its delete info window.
+     * @brief The icon colour reflects the species' edibility.
      * @param point Saved point drawn on the map.
      */
     private fun addPointMarker(point: ShroomPoint) {
@@ -421,7 +423,13 @@ class MapFragment : Fragment() {
             if (point.photoPath == null) {
                 snippet = getString(R.string.point_preset_note)
             }
-            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+            when (mushroom?.edibility) {
+                Edibility.Edible -> setIcon(ContextCompat.getDrawable(requireContext(), R.drawable.marker_mushroom_good))
+                Edibility.Caution -> setIcon(ContextCompat.getDrawable(requireContext(), R.drawable.marker_mushroom_caution))
+                Edibility.Poisonous -> setIcon(ContextCompat.getDrawable(requireContext(), R.drawable.marker_mushroom_deadly))
+                null -> Unit
+            }
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
         }
         marker.setInfoWindow(
             DeletePointInfoWindow(
