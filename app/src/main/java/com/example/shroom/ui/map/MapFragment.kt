@@ -465,6 +465,10 @@ class MapFragment : Fragment() {
             ),
         )
         binding.map.overlays.add(marker)
+        youMarker?.let { user ->
+            binding.map.overlays.remove(user)
+            binding.map.overlays.add(user)
+        }
         pointMarkers += marker
         binding.map.invalidate()
     }
