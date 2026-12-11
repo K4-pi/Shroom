@@ -84,6 +84,7 @@ class StatsFragment : Fragment() {
         val top = mushrooms.groupingBy { it.commonName }.eachCount().maxByOrNull { it.value }
 
         binding.statsTotal.text = getString(R.string.stats_total_format, points.size)
+        binding.statsChart.setCounts(edible, caution, poisonous)
         binding.statsEdible.text = getString(R.string.stats_edible_format, edible)
         binding.statsCaution.text = getString(R.string.stats_caution_format, caution)
         binding.statsPoisonous.text = getString(R.string.stats_poisonous_format, poisonous)
